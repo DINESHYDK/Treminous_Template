@@ -4,7 +4,7 @@
   "references": [
     {
       "reference_task_id": "layered-policy-reload-drift",
-      "task_path": "tasks/layered-policy-reload-drift",
+      "task_path": "docs/reference_tasks/reference_task_template.md",
       "status": "promoted",
       "final_zip_path": "Task_Ready_To_Submit/layered-policy-reload-drift.zip",
       "category_profile": "config_policy_precedence",
@@ -36,101 +36,5 @@
       "no_waiver_summary": "No waivers used."
     }
   ],
-  "promotion_candidates": [
-    {
-      "task_id": "cachefile-shadow-root-override",
-      "zip_path": "Task_Ready_To_Submit/cachefile-shadow-root-override.zip",
-      "status": "needs_evidence_before_promotion",
-      "evidence_needed": [
-        "category_profile",
-        "source_type",
-        "RC2/CR1/CR8/GX6/GX9 rationale",
-        "oracle pass evidence",
-        "NOP fail evidence",
-        "first-look summary",
-        "collapse summary",
-        "oracle/NOP summary",
-        "repeated oracle summary",
-        "reviewer hardness notes",
-        "reviewer spec pass evidence",
-        "waiver summary"
-      ]
-    },
-    {
-      "task_id": "ci-simulator-slice-alignment",
-      "zip_path": "Task_Ready_To_Submit/ci-simulator-slice-alignment.zip",
-      "status": "needs_evidence_before_promotion",
-      "evidence_needed": [
-        "category_profile",
-        "source_type",
-        "RC2/CR1/CR8/GX6/GX9 rationale",
-        "oracle pass evidence",
-        "NOP fail evidence",
-        "first-look summary",
-        "collapse summary",
-        "oracle/NOP summary",
-        "repeated oracle summary",
-        "reviewer hardness notes",
-        "reviewer spec pass evidence",
-        "waiver summary"
-      ]
-    },
-    {
-      "task_id": "csv-shift-detection-stream-parser",
-      "zip_path": "Task_Ready_To_Submit/csv-shift-detection-stream-parser.zip",
-      "status": "needs_evidence_before_promotion",
-      "evidence_needed": [
-        "category_profile",
-        "source_type",
-        "RC2/CR1/CR8/GX6/GX9 rationale",
-        "oracle pass evidence",
-        "NOP fail evidence",
-        "first-look summary",
-        "collapse summary",
-        "oracle/NOP summary",
-        "repeated oracle summary",
-        "reviewer hardness notes",
-        "reviewer spec pass evidence",
-        "waiver summary"
-      ]
-    },
-    {
-      "task_id": "seccomp-profile-mirage",
-      "zip_path": "Task_Ready_To_Submit/seccomp-profile-mirage.zip",
-      "status": "needs_evidence_before_promotion",
-      "evidence_needed": [
-        "category_profile",
-        "source_type",
-        "RC2/CR1/CR8/GX6/GX9 rationale",
-        "oracle pass evidence",
-        "NOP fail evidence",
-        "first-look summary",
-        "collapse summary",
-        "oracle/NOP summary",
-        "repeated oracle summary",
-        "reviewer hardness notes",
-        "reviewer spec pass evidence",
-        "waiver summary"
-      ]
-    },
-    {
-      "task_id": "udev-alias-churn",
-      "zip_path": "Task_Ready_To_Submit/udev-alias-churn.zip",
-      "status": "needs_evidence_before_promotion",
-      "evidence_needed": [
-        "category_profile",
-        "source_type",
-        "RC2/CR1/CR8/GX6/GX9 rationale",
-        "oracle pass evidence",
-        "NOP fail evidence",
-        "first-look summary",
-        "collapse summary",
-        "oracle/NOP summary",
-        "repeated oracle summary",
-        "reviewer hardness notes",
-        "reviewer spec pass evidence",
-        "waiver summary"
-      ]
-    }
-  ]
+  "promotion_candidates": []
 }
