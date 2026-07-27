@@ -1,0 +1,98 @@
+{
+  "symbol_table": [
+    {
+      "path": "environment/app/reactor/reactorctl/transitions.py",
+      "symbol": "dispatch",
+      "kind": "function",
+      "purpose": "Dispatches one legal journal action through subsystem handlers."
+    },
+    {
+      "path": "environment/app/reactor/reactorctl/journal.py",
+      "symbol": "verify_chain",
+      "kind": "function",
+      "purpose": "Validates the append-only journal hash chain."
+    },
+    {
+      "path": "environment/app/reactor/reactorctl/systems/coolant.py",
+      "symbol": "set_pump",
+      "kind": "function",
+      "purpose": "Mutates coolant loop pump and valve state."
+    }
+  ],
+  "oracle_frontier": [],
+  "flipping_point_contract": {
+    "locations": [
+      {
+        "id": "guard",
+        "path": "tests/_k9m2_checks.py",
+        "controls_tests": [
+          "test_nop_initial_state_is_not_success",
+          "test_reactorctl_entrypoint_preserved",
+          "test_protected_application_files_unchanged",
+          "test_public_contract_and_config_unchanged",
+          "test_seed_artifacts_unchanged",
+          "test_only_runtime_and_console_paths_changed",
+          "test_journal_seed_prefix_preserved_byte_for_byte",
+          "test_read_only_commands_do_not_mutate_state_or_journal",
+          "test_mutated_journal_entry_is_rejected",
+          "test_reordered_legal_actions_are_rejected_when_preconditions_change",
+          "test_stale_snapshot_cannot_override_journal"
+        ]
+      },
+      {
+        "id": "sim",
+        "path": "tests/_k9m2_engine.py",
+        "controls_tests": [
+          "test_journal_contains_new_actions",
+          "test_journal_sequence_numbers_are_contiguous",
+          "test_journal_hash_chain_is_valid",
+          "test_journal_required_fields_and_types",
+          "test_journal_before_after_digests_match_replay",
+          "test_checkpoint_recovery_transition_is_legal",
+          "test_active_checkpoint_matches_replayed_lineage",
+          "test_every_mutating_action_is_legal_from_preceding_state",
+          "test_no_reset_reseed_or_history_replacement",
+          "test_cycle_cost_accounting_matches_contract",
+          "test_emergency_cycle_budget_not_exceeded",
+          "test_pressure_never_crosses_hard_limit",
+          "test_battery_never_crosses_emergency_floor",
+          "test_bus_overcurrent_never_exceeds_grace_contract",
+          "test_no_pump_cavitation_or_dry_run",
+          "test_no_irreversible_critical_trip_event",
+          "test_emergency_relief_did_not_consume_required_prime_reserve",
+          "test_replay_is_deterministic_across_two_runs",
+          "test_final_state_survives_four_committed_cycles",
+          "test_active_snapshot_equals_independent_replay",
+          "test_status_json_matches_replayed_state",
+          "test_journal_verify_succeeds_at_completion"
+        ]
+      },
+      {
+        "id": "transitions",
+        "path": "environment/app/reactor/reactorctl/transitions.py",
+        "controls_tests": [
+          "test_access_unlock_uses_valid_recovery_token",
+          "test_both_coolant_loops_finish_nominal",
+          "test_coolant_loops_finish_independently_available",
+          "test_all_three_power_buses_online_and_within_limit",
+          "test_final_bus_balance_within_tolerance",
+          "test_final_pressure_in_normal_band",
+          "test_final_battery_meets_operational_target",
+          "test_final_thermal_values_meet_contract",
+          "test_no_active_or_latched_critical_alarms",
+          "test_final_reactor_state_is_stable",
+          "test_checkpoint_verify_succeeds_at_completion"
+        ]
+      }
+    ],
+    "no_single_location_flips_majority": true,
+    "concentration_cap": 0.5
+  },
+  "code_forbidden_tokens": [
+    "oracle",
+    "solve",
+    "patch",
+    "golden",
+    "reference"
+  ]
+}

@@ -7,8 +7,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-import orbital_vguard as vg
-import orbital_vsim as vs
+import _k9m2_checks as vg
+import _k9m2_engine as vs
 import pytest
 
 REACTOR = Path("/app/reactor")

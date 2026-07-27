@@ -15,8 +15,8 @@ ENV REACTOR_HOME=/app/reactor \
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         tmux=3.3a-3 \
-        asciinema=2.1.0-1 \
-        bash=5.2.15-2+b9 \
+        asciinema=2.2.0-1 \
+        bash=5.2.15-2+b13 \
         coreutils=9.1-1 \
     && rm -rf /var/lib/apt/lists/*
 

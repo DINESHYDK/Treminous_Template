@@ -11,7 +11,7 @@ from typing import Any
 
 REACTOR = Path("/app/reactor")
 TESTS = Path("/tests")
-MANIFEST = TESTS / "orbital_vdigest.json"
+MANIFEST = TESTS / "_k9m2_seal.json"
 FIXTURES = TESTS / "fixtures"
 ALLOWED_RUNTIME = {
     REACTOR / "runtime" / "active-state.json",
