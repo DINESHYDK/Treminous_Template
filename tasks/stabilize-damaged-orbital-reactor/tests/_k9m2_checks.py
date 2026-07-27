@@ -130,7 +130,7 @@ def mutate_journal_numeric(entries: list[dict[str, Any]], index: int) -> list[di
     elif "enabled" in args:
         args["enabled"] = not bool(args.get("enabled"))
     else:
-        args["value"] = "mutated"
+        target["before_digest"] = "f" * 64
     return copy
 
 

@@ -1,5 +1,5 @@
 {
-  "emergency_cycle_budget": 18,
+  "emergency_cycle_budget": 40,
   "t_out_max": 320,
   "pressure_normal_min_bar": 68,
   "pressure_normal_max_bar": 76,

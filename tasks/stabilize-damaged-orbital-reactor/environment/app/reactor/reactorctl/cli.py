@@ -217,9 +217,6 @@ def run(args: argparse.Namespace) -> int:
     if args.command == "cycle":
         for _ in range(args.count):
             state = load_state()
-            if state.get("mode") == "STABLE":
-                state["stable_hold_cycles"] = state.get("stable_hold_cycles", 0) + 1
-                save_state(state)
             dispatch(state, "cycle.commit", {})
         return 0
 

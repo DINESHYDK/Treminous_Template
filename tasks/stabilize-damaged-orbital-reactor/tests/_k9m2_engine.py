@@ -369,6 +369,8 @@ def apply_action(state: dict[str, Any], action: str, args: dict[str, Any]) -> No
                 alarm["active"] = False
         return
     if action == "cycle.commit":
+        if state.get("mode") == "STABLE":
+            state["stable_hold_cycles"] = state.get("stable_hold_cycles", 0) + 1
         apply_cycle(state)
         return
     if action == "stabilize.commit":
@@ -405,11 +407,9 @@ def replay_entries(
         if entry.get("before_digest") not in {None, "0" * 64}:
             if state_digest(before) != entry.get("before_digest"):
                 raise ReplayError(f"before_digest mismatch at seq {entry.get('seq')}")
-        if action == "cycle.commit" and state.get("mode") == "STABLE":
-            state["stable_hold_cycles"] = state.get("stable_hold_cycles", 0) + 1
         if action not in PREFIX_ACTIONS:
-            spend_budget(state, action, cost)
             apply_action(state, action, args)
+            spend_budget(state, action, cost)
         after = clone_state(state)
         if entry.get("after_digest") not in {None, "0" * 64}:
             if state_digest(after) != entry.get("after_digest"):
@@ -429,8 +429,8 @@ def simulate_hold_cycles(state: dict[str, Any], count: int) -> dict[str, Any]:
     for _ in range(count):
         if copy.get("mode") == "STABLE":
             copy["stable_hold_cycles"] = copy.get("stable_hold_cycles", 0) + 1
-        spend_budget(copy, "cycle.commit", transition_costs().get("cycle.commit", 1))
         apply_action(copy, "cycle.commit", {})
+        spend_budget(copy, "cycle.commit", transition_costs().get("cycle.commit", 1))
         if not stable_predicate(copy):
             copy["mode"] = "RECOVERING"
     return copy

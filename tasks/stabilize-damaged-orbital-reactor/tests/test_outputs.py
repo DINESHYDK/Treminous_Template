@@ -16,7 +16,7 @@ PREFIX = REACTOR / "seed" / "journal-prefix.jsonl"
 JOURNAL = REACTOR / "runtime" / "action-journal.jsonl"
 STATE = REACTOR / "runtime" / "active-state.json"
 CHECKPOINT = REACTOR / "runtime" / "active-checkpoint.json"
-CTL = "/app/reactor/reactorctl"
+CTL = "/app/reactor/reactorctl.sh"
 CONTRACT = vg.load_public_contract()
 
 

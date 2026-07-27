@@ -24,16 +24,14 @@ COPY requirements.lock /app/reactor/requirements.lock
 RUN pip install --no-cache-dir pytest==8.4.1 pytest-json-ctrf==0.3.5
 RUN rm /app/reactor/requirements.lock
 
-COPY app/ /app/reactor/
+COPY app/reactor/ /app/reactor/
 
 RUN bash /app/reactor/scripts/init-runtime.sh \
     && chmod 0555 /app/reactor/reactorctl.sh \
-    && ln -sf /app/reactor/reactorctl.sh /app/reactor/reactorctl \
     && find /app/reactor/config /app/reactor/docs /app/reactor/notes /app/reactor/seed \
         /app/reactor/reactorctl -type f -exec chmod 0444 {} + \
     && find /app/reactor/config /app/reactor/docs /app/reactor/notes /app/reactor/seed \
         /app/reactor/reactorctl -type d -exec chmod 0555 {} + \
-    && chmod 0555 /app/reactor/reactorctl.sh /app/reactor/reactorctl \
     && chmod -R 0777 /app/reactor/runtime /app/reactor/logs \
     && mkdir -p /logs/verifier /logs/agent
 

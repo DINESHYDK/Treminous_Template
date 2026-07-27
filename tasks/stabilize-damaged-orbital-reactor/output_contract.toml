@@ -4,7 +4,7 @@ user_visible_outputs = [
   "/app/reactor/runtime/action-journal.jsonl",
   "/app/reactor/seed/journal-prefix.jsonl",
   "/app/reactor/docs/operator-contract.md",
-  "reactorctl status --json",
+  "/app/reactor/reactorctl.sh status --json",
 ]
 
 internal_harness_files = [
@@ -19,7 +19,7 @@ internal_harness_files = [
 ]
 
 [structured_outputs.status_json]
-target = "reactorctl status --json"
+target = "/app/reactor/reactorctl.sh status --json"
 format = "json"
 instruction_checks = [
   "mode",

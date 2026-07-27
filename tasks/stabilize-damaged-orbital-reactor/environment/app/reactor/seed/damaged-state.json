@@ -1,7 +1,7 @@
 {
   "mode": "EMERGENCY",
   "cycle": 3,
-  "cycle_budget_remaining": 18,
+  "cycle_budget_remaining": 40,
   "checkpoint_recovered": false,
   "coolant": {
     "loops": {

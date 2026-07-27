@@ -28,7 +28,8 @@ def mutate(state: dict[str, Any], action: str, args: dict[str, Any], fn: Callabl
     fn(state)
     state["cycle_budget_remaining"] -= cost
     after = clone_state(state)
-    append_entry(action, args, cost, before, after)
+    entry = append_entry(action, args, cost, before, after)
+    checkpoints.refresh(after, entry["entry_hash"])
     save_state(after)
     return after
 
@@ -56,12 +57,18 @@ def dispatch(state: dict[str, Any], action: str, args: dict[str, Any]) -> dict[s
         "pressure.relief": lambda s: pressure.emergency_relief(s),
         "alarm.ack": lambda s: alarms.ack_alarm(s, args["code"]),
         "alarm.clear": lambda s: alarms.clear_alarm(s, args["code"]),
-        "cycle.commit": lambda s: apply_cycle(s),
+        "cycle.commit": lambda s: _cycle_commit(s),
         "stabilize.commit": lambda s: _stabilize(s),
     }
     if action not in handlers:
         raise ReactorError(f"unknown action {action}")
     return mutate(state, action, args, handlers[action])
+
+
+def _cycle_commit(state: dict[str, Any]) -> None:
+    if state.get("mode") == "STABLE":
+        state["stable_hold_cycles"] = state.get("stable_hold_cycles", 0) + 1
+    apply_cycle(state)
 
 
 def _stabilize(state: dict[str, Any]) -> None:

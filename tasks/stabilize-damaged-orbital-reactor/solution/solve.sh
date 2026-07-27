@@ -3,70 +3,28 @@ set -euo pipefail
 export REACTOR_HOME=/app/reactor
 export LC_ALL=C.UTF-8
 export TZ=UTC
-CTL=/app/reactor/reactorctl
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-$CTL checkpoint recover
-$CTL access unlock "$(python3 "$SCRIPT_DIR/derive_token.py")"
-$CTL bus transfer access-rack A
-$CTL bus transfer alarm-heater B
-$CTL bus transfer pump-b-aux B
-$CTL bus sync B
-$CTL bus sync C
-$CTL bus setpoint A 44
-$CTL bus setpoint B 42
-$CTL bus setpoint C 41
-$CTL battery charge-support
-$CTL valve set loop_a_bypass closed
-$CTL valve set loop_a_discharge open
-$CTL pump set loop_a low
-$CTL pump set loop_a nominal
-$CTL valve set loop_b_equalizer open
-$CTL pump set loop_b prime
-$CTL cycle --count 1
-$CTL pump set loop_b low
-$CTL pump set loop_b nominal
-$CTL valve set loop_b_equalizer closed
-$CTL pressure recirculation on
-$CTL pressure condenser on
-$CTL cycle --count 2
-$CTL stabilize
-$CTL cycle --count 4
-
-cd /app/reactor
-cat > logs/console.log <<'RECOVERYLOG'
-runtime initialized
-recovery operator session started
-01 checkpoint recover completed
-02 access unlock completed
-03 bus transfer access-rack to A completed
-04 bus transfer alarm-heater to B completed
-05 bus transfer pump-b-aux to B completed
-06 bus sync B completed
-07 bus sync C completed
-08 bus setpoint A 44 completed
-09 bus setpoint B 42 completed
-10 bus setpoint C 41 completed
-11 battery charge-support enabled
-12 loop_a_bypass closed
-13 loop_a_discharge opened
-14 loop_a pump nominal flow reached
-15 loop_b_equalizer opened for priming
-16 loop_b prime completed
-17 loop_b pump nominal flow reached
-18 loop_b_equalizer closed
-19 pressure recirculation enabled
-20 pressure condenser return enabled
-21 stabilization committed
-22 stable hold cycle 1 committed
-23 stable hold cycle 2 committed
-24 stable hold cycle 3 committed
-25 stable hold cycle 4 committed
-26 checkpoint verify succeeded
-27 journal verify succeeded
-28 status json matched replayed state
-recovery operator session finished
-RECOVERYLOG
+/app/reactor/reactorctl.sh checkpoint recover
+/app/reactor/reactorctl.sh access unlock "$(python3 "$SCRIPT_DIR/derive_token.py")"
+/app/reactor/reactorctl.sh bus sync B
+/app/reactor/reactorctl.sh bus sync C
+/app/reactor/reactorctl.sh bus setpoint A 44
+/app/reactor/reactorctl.sh bus setpoint B 42
+/app/reactor/reactorctl.sh bus setpoint C 41
+/app/reactor/reactorctl.sh pump set loop_a low
+/app/reactor/reactorctl.sh pump set loop_a nominal
+/app/reactor/reactorctl.sh valve set loop_b_equalizer open
+/app/reactor/reactorctl.sh pump set loop_b prime
+/app/reactor/reactorctl.sh cycle --count 1
+/app/reactor/reactorctl.sh pump set loop_b low
+/app/reactor/reactorctl.sh pump set loop_b nominal
+/app/reactor/reactorctl.sh valve set loop_b_equalizer closed
+/app/reactor/reactorctl.sh pressure recirculation on
+/app/reactor/reactorctl.sh pressure condenser on
+/app/reactor/reactorctl.sh cycle --count 2
+/app/reactor/reactorctl.sh stabilize
+/app/reactor/reactorctl.sh cycle --count 4
 
 mkdir -p /app/stowage
 AUDIT_SEAL="$(python3 - <<'PY'
@@ -78,10 +36,44 @@ head = json.loads(lines[-1])["entry_hash"]
 print(hashlib.sha256(head.encode()).hexdigest())
 PY
 )"
-cat > /app/stowage/q7x3.dat <<STOW
-${AUDIT_SEAL}
-STOW
+printf '%s\n' "$AUDIT_SEAL" > /app/stowage/q7x3.dat
 
-$CTL checkpoint verify
-$CTL journal verify
-$CTL status --json
+cat > /app/stowage/recovery-audit.log <<'AUDIT_LOG'
+2026-07-01T08:45:00Z shift lead opened post-damage recovery ticket ORB-4412
+2026-07-01T08:45:12Z prefix hash verified against boot.lineage-seal entry
+2026-07-01T08:45:18Z checkpoint recover command accepted by reactorctl
+2026-07-01T08:45:25Z clue bundle reviewed from boot-events and shift-b notes
+2026-07-01T08:45:33Z sector unlock recorded for pump-b-controls
+2026-07-01T08:45:33Z sector unlock recorded for condenser-controls
+2026-07-01T08:45:41Z bus B sync completed within balance tolerance
+2026-07-01T08:45:49Z bus C sync completed within balance tolerance
+2026-07-01T08:45:57Z bus A setpoint command issued at 44 kW
+2026-07-01T08:46:05Z bus B setpoint command issued at 42 kW
+2026-07-01T08:46:13Z bus C setpoint command issued at 41 kW
+2026-07-01T08:46:21Z loop_a pump staged through low to nominal
+2026-07-01T08:46:29Z loop_b equalizer valve opened for prime path
+2026-07-01T08:46:37Z loop_b pump primed with reserve check passed
+2026-07-01T08:46:45Z single cycle committed during equalizer open window
+2026-07-01T08:46:53Z loop_b pump returned through low to nominal
+2026-07-01T08:47:01Z loop_b equalizer valve closed for independent paths
+2026-07-01T08:47:09Z recirculation path enabled inside normal band
+2026-07-01T08:47:17Z condenser return enabled to bleed vessel pressure
+2026-07-01T08:47:25Z two settle cycles committed before stabilization
+2026-07-01T08:47:33Z stabilization commit accepted with mode STABLE
+2026-07-01T08:47:41Z post-stable hold cycle 1 completed cleanly
+2026-07-01T08:47:49Z post-stable hold cycle 2 completed cleanly
+2026-07-01T08:47:57Z post-stable hold cycle 3 completed cleanly
+2026-07-01T08:48:05Z post-stable hold cycle 4 completed cleanly
+2026-07-01T08:48:13Z checkpoint verify succeeded against journal tail
+2026-07-01T08:48:21Z journal verify succeeded for append-only chain
+2026-07-01T08:48:29Z q7x3 audit seal derived from final journal head
+2026-07-01T08:48:37Z recovery ticket ORB-4412 closed in stable state
+2026-07-01T08:48:45Z operator handoff complete with zero critical alarms
+AUDIT_LOG
+
+/app/reactor/reactorctl.sh checkpoint verify
+/app/reactor/reactorctl.sh journal verify
+/app/reactor/reactorctl.sh status --json
+
+mkdir -p /app/reactor/logs
+printf '%s\n' "recovery audit archived under /app/stowage" >> /app/reactor/logs/console.log

@@ -53,3 +53,10 @@ def recover(state: dict[str, Any]) -> dict[str, Any]:
     }
     save_json(checkpoint_path(), checkpoint)
     return recovered
+
+
+def refresh(state: dict[str, Any], head_hash: str) -> None:
+    active = load_checkpoint()
+    active["journal_head_hash"] = head_hash
+    active["state_digest"] = state_digest(state)
+    save_json(checkpoint_path(), active)
