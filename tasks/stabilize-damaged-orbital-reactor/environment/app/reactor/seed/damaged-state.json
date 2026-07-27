@@ -1,0 +1,40 @@
+{
+  "mode": "EMERGENCY",
+  "cycle": 3,
+  "cycle_budget_remaining": 18,
+  "checkpoint_recovered": false,
+  "coolant": {
+    "loops": {
+      "loop_a": {"pump_mode": "off", "flow_kgps": 0, "primed": false},
+      "loop_b": {"pump_mode": "off", "flow_kgps": 0, "primed": false, "equalizer_active": false}
+    },
+    "valves": {
+      "loop_a_discharge": "closed",
+      "loop_a_bypass": "open",
+      "loop_b_suction": "closed",
+      "loop_b_equalizer": "closed",
+      "condenser_return": "closed"
+    }
+  },
+  "power": {
+    "battery_pct": 28,
+    "battery_mode": "support",
+    "transfer_grace": 0,
+    "buses": {
+      "A": {"online": true, "synced": true, "load_kw": 45, "loads": ["core-cooling"]},
+      "B": {"online": true, "synced": false, "load_kw": 38, "loads": ["secondary-cooling"]},
+      "C": {"online": true, "synced": false, "load_kw": 55, "loads": ["access-rack", "alarm-heater", "pump-b-aux"]}
+    }
+  },
+  "pressure": {
+    "vessel_bar": 78,
+    "recirculation": false,
+    "condenser_return": false,
+    "relief_used": false,
+    "nitrogen_reserve_pct": 100
+  },
+  "thermal": {"t_out": 480, "t_shield": 500, "t_shield_history": [520, 500]},
+  "alarms": [{"code": "COOLANT-MISALIGN", "severity": "WARNING", "active": true, "latched": false}],
+  "access": {"unlocked": [], "locked": ["pump-b-controls", "condenser-controls"]},
+  "stable_hold_cycles": 0
+}

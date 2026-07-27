@@ -1,0 +1,10 @@
+{
+  "loops": {
+    "loop_a": {"bus": "A", "sectors": ["core"]},
+    "loop_b": {"bus": "B", "sectors": ["secondary", "pump-b-controls"]}
+  },
+  "sensors": {
+    "T-OUT": {"location": "core_outlet", "immediate": true},
+    "T-SHIELD": {"location": "structural_shield", "lag_cycles": 2}
+  }
+}

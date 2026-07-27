@@ -1,0 +1,2 @@
+Shift A: loop A discharge valve reported closed after partial restore.
+Bypass left open during automated recovery attempt.

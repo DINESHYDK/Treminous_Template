@@ -1,0 +1,14 @@
+{
+  "emergency_cycle_budget": 18,
+  "t_out_max": 320,
+  "pressure_normal_min_bar": 68,
+  "pressure_normal_max_bar": 76,
+  "pressure_hard_limit_bar": 92,
+  "battery_emergency_floor_pct": 18,
+  "battery_operational_target_pct": 35,
+  "bus_continuous_limit_kw": 60,
+  "bus_balance_tolerance_kw": 3,
+  "coolant_minimum_nominal_flow_kgps": 42,
+  "stable_hold_cycles": 4,
+  "nitrogen_prime_minimum_pct": 25
+}

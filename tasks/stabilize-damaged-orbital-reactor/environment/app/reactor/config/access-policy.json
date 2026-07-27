@@ -1,0 +1,4 @@
+{
+  "token_format": "REC-{rack_suffix}-{phase_word}-{checksum4}",
+  "checksum_algorithm": "first four hex chars of SHA-256 of rack_suffix:phase_word:checksum_seed"
+}

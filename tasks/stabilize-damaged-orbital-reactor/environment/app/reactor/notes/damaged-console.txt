@@ -1,0 +1,3 @@
+Damaged console capture:
+checksum seed: delta-19
+T-SHIELD still high — lagging sensor per manual

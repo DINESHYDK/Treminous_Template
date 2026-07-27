@@ -1,0 +1,5 @@
+{
+  "COOLANT-MISALIGN": {"severity": "WARNING", "latched": false},
+  "PRESSURE-HARD": {"severity": "CRITICAL", "latched": true},
+  "CAVITATION": {"severity": "CRITICAL", "latched": true}
+}

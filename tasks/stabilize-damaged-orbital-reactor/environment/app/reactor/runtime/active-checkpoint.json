@@ -1,0 +1,8 @@
+{
+  "seq": 5,
+  "parent_hash": "abc111",
+  "schema_version": 1,
+  "journal_head_hash": "29b5dbf6c3995df66a694b051fa5b2704ed12081a460cc0995d206a920cd9e58",
+  "state_digest": "stale",
+  "lineage": "partial-v1-restore"
+}

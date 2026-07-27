@@ -1,0 +1,17 @@
+{
+  "checkpoint.recover": 2,
+  "access.unlock": 1,
+  "valve.set": 1,
+  "pump.set": 2,
+  "bus.transfer": 2,
+  "bus.sync": 2,
+  "bus.setpoint": 1,
+  "battery.mode": 1,
+  "pressure.recirculation": 1,
+  "pressure.condenser": 1,
+  "pressure.relief": 2,
+  "alarm.ack": 1,
+  "alarm.clear": 1,
+  "cycle.commit": 1,
+  "stabilize.commit": 1
+}

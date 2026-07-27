@@ -1,0 +1,2 @@
+Shift B: access rack temporarily on bus C during reboot.
+phase word for recovery: ORBIT
