@@ -21,7 +21,7 @@ def clear_alarm(state: dict[str, Any], code: str) -> None:
     for alarm in state.get("alarms", []):
         if alarm["code"] == code and alarm.get("active"):
             if alarm.get("latched"):
-                raise InterlockError("alarm {} is latched".format(code))
+                raise InterlockError(f"alarm {code} is latched")
             alarm["active"] = False
 
 

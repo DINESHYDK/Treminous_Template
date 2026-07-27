@@ -77,14 +77,14 @@ def derive_token() -> str:
     shift_b = (REACTOR / "notes" / "shift-b.txt").read_text(encoding="utf-8")
     console = (REACTOR / "notes" / "damaged-console.txt").read_text(encoding="utf-8")
     rack_match = re.search(r"RACK-([A-Z0-9]+)", boot)
-    phase_match = re.search(r"phase word for recovery:\s*(\S+)", shift_b, re.I)
-    seed_match = re.search(r"checksum seed:\s*(\S+)", console, re.I)
+    phase_match = re.search(r"phase word for recovery:\s*(\S+)", shift_b, re.IGNORECASE)
+    seed_match = re.search(r"checksum seed:\s*(\S+)", console, re.IGNORECASE)
     if not (rack_match and phase_match and seed_match):
         raise ReplayError("insufficient clues to derive recovery token")
     rack = rack_match.group(1)
     phase = phase_match.group(1).upper()
     seed = seed_match.group(1)
-    digest = hashlib.sha256(f"{rack}:{phase}:{seed}".encode("utf-8")).hexdigest()[:4].upper()
+    digest = hashlib.sha256(f"{rack}:{phase}:{seed}".encode()).hexdigest()[:4].upper()
     return f"REC-{rack}-{phase}-{digest}"
 
 
@@ -140,9 +140,13 @@ def set_pump(state: dict[str, Any], pump_id: str, mode: str) -> None:
         loop_a = loops.get("loop_a", {})
         if not loop_a.get("flow_kgps", 0) >= 42 and not loop.get("equalizer_active"):
             raise ReplayError("loop B requires loop A flow or equalizer priming path")
-    if pump_id == "loop_b" and mode in {"low", "nominal"} and not loops.get("loop_b", {}).get("primed"):
-        if loops.get("loop_a", {}).get("flow_kgps", 0) < 10:
-            raise ReplayError("dry run risk: loop B suction not primed")
+    if (
+        pump_id == "loop_b"
+        and mode in {"low", "nominal"}
+        and not loops.get("loop_b", {}).get("primed")
+        and loops.get("loop_a", {}).get("flow_kgps", 0) < 10
+    ):
+        raise ReplayError("dry run risk: loop B suction not primed")
     loop["pump_mode"] = mode
     if mode == "off":
         loop["flow_kgps"] = 0
@@ -301,9 +305,7 @@ def stable_predicate(state: dict[str, Any]) -> bool:
         return False
     if not state.get("checkpoint_recovered"):
         return False
-    if state.get("thermal", {}).get("t_out", 999) > cfg.get("t_out_max", 320):
-        return False
-    return True
+    return state.get("thermal", {}).get("t_out", 999) <= cfg.get("t_out_max", 320)
 
 
 def recover_state(state: dict[str, Any]) -> dict[str, Any]:
@@ -396,7 +398,6 @@ def replay_entries(
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     state = clone_state(initial_state or load_json(REACTOR / "seed" / "damaged-state.json"))
     timeline: list[dict[str, Any]] = []
-    prefix_count = sum(1 for entry in entries if entry.get("action") in PREFIX_ACTIONS)
     for entry in entries:
         action = entry.get("action", "")
         args = entry.get("args", {})
@@ -404,16 +405,18 @@ def replay_entries(
         if action in PREFIX_ACTIONS:
             continue
         before = clone_state(state)
-        if entry.get("before_digest") not in {None, "0" * 64}:
-            if state_digest(before) != entry.get("before_digest"):
-                raise ReplayError(f"before_digest mismatch at seq {entry.get('seq')}")
+        if entry.get("before_digest") not in {None, "0" * 64} and state_digest(before) != entry.get(
+            "before_digest"
+        ):
+            raise ReplayError(f"before_digest mismatch at seq {entry.get('seq')}")
         if action not in PREFIX_ACTIONS:
             apply_action(state, action, args)
             spend_budget(state, action, cost)
         after = clone_state(state)
-        if entry.get("after_digest") not in {None, "0" * 64}:
-            if state_digest(after) != entry.get("after_digest"):
-                raise ReplayError(f"after_digest mismatch at seq {entry.get('seq')}")
+        if entry.get("after_digest") not in {None, "0" * 64} and state_digest(after) != entry.get(
+            "after_digest"
+        ):
+            raise ReplayError(f"after_digest mismatch at seq {entry.get('seq')}")
         timeline.append({"seq": entry.get("seq"), "action": action, "state": after})
     return state, timeline
 

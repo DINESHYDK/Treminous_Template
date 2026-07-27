@@ -42,7 +42,7 @@ version: 2
 - Three-paragraph natural `instruction.md` per plan section 3.
 - `output_contract.toml` at task root with status JSON schema and user-visible CLI paths.
 - Simulator under `environment/app/reactor/` with ~35-45 files.
-- Verifier-owned `independent_replay.py` and `analytical_checks.py`; no imports from candidate code.
+- Verifier-owned `_k9m2_engine.py` and `_k9m2_checks.py`; no imports from candidate code.
 - 44 behavioral tests in `test_outputs.py` plus supporting modules.
 - Oracle `solve.sh` uses CLI only; token derived from visible clues, not literal embed.
 - `README.md` reviewer matrix local-only, excluded from submission zip.
@@ -113,12 +113,6 @@ version: 2
 
 - path: environment/app/
   role: complete terminal simulator tree (CLI, config, docs, seed, runtime)
-- path: tests/independent_replay.py
-  role: verifier-owned state replay engine
-- path: tests/analytical_checks.py
-  role: independent conservation and boundary checks
-- path: tests/protected_manifest.json
-  role: SHA-256 integrity manifest for protected files
 - path: tests/fixtures/
   role: pristine seed copies and mutation cases
 

@@ -8,7 +8,6 @@ from reactorctl.canonical_json import canonical_dumps
 from reactorctl.errors import ReactorError
 from reactorctl.state import journal_path, seed_prefix_path, state_digest
 
-
 GENESIS = "0" * 64
 
 

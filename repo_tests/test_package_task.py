@@ -56,7 +56,9 @@ class PackageTaskTest(unittest.TestCase):
         self.assertIn("task.toml", members)
         self.assertIn("environment/Dockerfile", members)
         self.assertNotIn("environment/.gitignore", members)
-        self.assertNotIn("environment/.dockerignore", members)
+        # environment/.dockerignore is required by the upstream platform's
+        # Edition 2 static check and is the one allow-listed dotfile.
+        self.assertIn("environment/.dockerignore", members)
         self.assertNotIn(".step2b-checksum", members)
         self.assertNotIn(".step2b-metrics.jsonl", members)
         self.assertNotIn("output_contract.toml", members)

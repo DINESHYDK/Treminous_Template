@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from copy import deepcopy
 from typing import Any
 
 from reactorctl.alarms import has_critical
@@ -46,9 +45,7 @@ def stable_predicate(state: dict[str, Any]) -> bool:
         return False
     if not state.get("checkpoint_recovered"):
         return False
-    if state.get("thermal", {}).get("t_out", 999) > mission.get("t_out_max", 320):
-        return False
-    return True
+    return state.get("thermal", {}).get("t_out", 999) <= mission.get("t_out_max", 320)
 
 
 def simulate_cycles(state: dict[str, Any], count: int) -> dict[str, Any]:

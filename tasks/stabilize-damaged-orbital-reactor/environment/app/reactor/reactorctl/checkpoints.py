@@ -5,7 +5,13 @@ from typing import Any
 
 from reactorctl.errors import ReactorError
 from reactorctl.journal import load_entries, verify_chain
-from reactorctl.state import checkpoint_path, load_json, save_json, seed_dir, state_digest
+from reactorctl.state import (
+    checkpoint_path,
+    load_json,
+    save_json,
+    seed_dir,
+    state_digest,
+)
 
 
 def load_checkpoint() -> dict[str, Any]:

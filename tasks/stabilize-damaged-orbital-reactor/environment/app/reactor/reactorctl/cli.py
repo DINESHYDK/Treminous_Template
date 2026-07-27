@@ -3,16 +3,14 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from pathlib import Path
 
 from reactorctl import checkpoints, journal
-from reactorctl.access import derive_token
 from reactorctl.errors import InterlockError, ReactorError
 from reactorctl.forecasting import forecast
 from reactorctl.output import status_json
 from reactorctl.paths import docs_dir, home
-from reactorctl.simulator import apply_cycle, stable_predicate
-from reactorctl.state import load_state, save_state
+from reactorctl.simulator import stable_predicate
+from reactorctl.state import load_state
 from reactorctl.transitions import dispatch
 
 
@@ -109,7 +107,6 @@ def run(args: argparse.Namespace) -> int:
         return 0
 
     if args.command == "inspect":
-        key = args.subsystem if hasattr(args, "subsystem") else None
         section = {
             "coolant": state.get("coolant"),
             "power": state.get("power"),
@@ -172,7 +169,6 @@ def run(args: argparse.Namespace) -> int:
             return 0
 
     if args.command == "valve":
-        loop_id = "loop_a" if "loop_a" in args.id else "loop_b"
         dispatch(state, "valve.set", {"id": args.id, "value": args.value})
         return 0
 

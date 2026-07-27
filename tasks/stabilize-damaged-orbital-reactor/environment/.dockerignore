@@ -1,10 +1,11 @@
 .git
 .gitignore
-**/__pycache__
+**/__pycache__/
 **/*.pyc
-.pytest_cache
-.mypy_cache
-.ruff_cache
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/node_modules/
 .coverage
 htmlcov
 build
@@ -12,7 +13,8 @@ dist
 *.egg-info
 .env
 .env.*
-tests
-solution
+tests/
+solution/
+Task_Ready_To_Submit/
 *.zip
 *.tar.gz

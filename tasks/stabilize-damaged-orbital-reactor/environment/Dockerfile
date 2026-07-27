@@ -29,10 +29,11 @@ COPY app/reactor/ /app/reactor/
 RUN bash /app/reactor/scripts/init-runtime.sh \
     && chmod 0555 /app/reactor/reactorctl.sh \
     && find /app/reactor/config /app/reactor/docs /app/reactor/notes /app/reactor/seed \
-        /app/reactor/reactorctl -type f -exec chmod 0444 {} + \
+        /app/reactor/reactorctl /app/reactor/scripts -type f -exec chmod 0444 {} + \
     && find /app/reactor/config /app/reactor/docs /app/reactor/notes /app/reactor/seed \
-        /app/reactor/reactorctl -type d -exec chmod 0555 {} + \
-    && chmod -R 0777 /app/reactor/runtime /app/reactor/logs \
+        /app/reactor/reactorctl /app/reactor/scripts -type d -exec chmod 0555 {} + \
+    && find /app/reactor/runtime /app/reactor/logs -type d -exec chmod 0777 {} + \
+    && find /app/reactor/runtime /app/reactor/logs -type f -exec chmod 0666 {} + \
     && mkdir -p /logs/verifier /logs/agent
 
 CMD ["sleep", "infinity"]

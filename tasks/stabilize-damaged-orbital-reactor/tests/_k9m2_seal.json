@@ -106,15 +106,15 @@
     },
     {
       "path": "reactorctl/access.py",
-      "sha256": "409c0373325c9f40c43cb195029db133f5ceafd2ae8d0b47620c5f68cec06c4a",
+      "sha256": "8d19d7db137ec265d97da2ec1bead763b64592406ad43955a22fc776d933dc0d",
       "mode": 292,
-      "size": 1643
+      "size": 1652
     },
     {
       "path": "reactorctl/alarms.py",
-      "sha256": "e956e76783c45ce927d993f2cfaf276c5c23c030681abb905188d7af414bd05f",
+      "sha256": "68f3f40e1d5e99ca79125eb46d7c54af686fa25cdd7e257b47d86920c228b1ae",
       "mode": 292,
-      "size": 1257
+      "size": 1249
     },
     {
       "path": "reactorctl/canonical_json.py",
@@ -124,15 +124,15 @@
     },
     {
       "path": "reactorctl/checkpoints.py",
-      "sha256": "dc08604bb7296b076ee8297cd6ab262ce89fe8fea25897bd4fb857b8e3344b7a",
+      "sha256": "51ac7fdac1ce1d63604a340a1d581ef3b350fdc24df8f77750ac806ce6701b51",
       "mode": 292,
-      "size": 2077
+      "size": 2102
     },
     {
       "path": "reactorctl/cli.py",
-      "sha256": "540142b56e22a75d6738ad8620bbd48d26a02da9841588d3681266f247dc88c4",
+      "sha256": "5101688b8dede1a31eeed9d2562368c9a08f460ec72bf676ccabb164cbe491a8",
       "mode": 292,
-      "size": 7888
+      "size": 7662
     },
     {
       "path": "reactorctl/errors.py",
@@ -148,15 +148,15 @@
     },
     {
       "path": "reactorctl/journal.py",
-      "sha256": "5bb6659c92ca9859480eb5e497406f767995a7b42e931aac26011a910535baab",
+      "sha256": "d32bace302854227e760ce147352ba0c8d5918c2c34cc0a9846232d859ab334c",
       "mode": 292,
-      "size": 2469
+      "size": 2468
     },
     {
       "path": "reactorctl/output.py",
-      "sha256": "967aa4ce7adf0a91918131136b11b916a3cd632107bc172cf5ef41d169c9d7c9",
+      "sha256": "119412f938ffe5afc4e40e335539c3630fd60615b1921e0941cdb3208c021ce9",
       "mode": 292,
-      "size": 2018
+      "size": 2006
     },
     {
       "path": "reactorctl/paths.py",
@@ -166,9 +166,9 @@
     },
     {
       "path": "reactorctl/simulator.py",
-      "sha256": "1112fcb5670fc9cd260c28a0cc98303b542802c6d5c1771e8c0073e7c15897b2",
+      "sha256": "0f8e0657464c38ea87fd1e6a5fe7fd8d44aa35527d7057dff635a0b77d7aaeff",
       "mode": 292,
-      "size": 2152
+      "size": 2093
     },
     {
       "path": "reactorctl/state.py",
@@ -184,15 +184,15 @@
     },
     {
       "path": "reactorctl/systems/coolant.py",
-      "sha256": "479cf844d79509909eb4bbe6fbbbbf8f9426bd2a2d6dcb37a5097036f672a312",
+      "sha256": "8576218cda72e74feb84c83498e6eea6011d40f0265b159fb1721065436f655e",
       "mode": 292,
-      "size": 3567
+      "size": 3595
     },
     {
       "path": "reactorctl/systems/power.py",
-      "sha256": "5cc192b970799d88b895cde2153accdf60c650e10dbb9073ea6f4fe33283c3b3",
+      "sha256": "962e8713211a21bb705ba555092507c60a41106cb636e9efae2e9d060ee0d065",
       "mode": 292,
-      "size": 2039
+      "size": 2034
     },
     {
       "path": "reactorctl/systems/pressure.py",
@@ -208,9 +208,9 @@
     },
     {
       "path": "reactorctl/transitions.py",
-      "sha256": "1b82a24bd5972de69f9a90930b35545e5474bbd6f0cf23e356ada65efe52005d",
+      "sha256": "a401a8f3faf947441b731129b0820bc30feeecfc4b820b83f0388d9a49b92ae6",
       "mode": 292,
-      "size": 3265
+      "size": 3266
     },
     {
       "path": "reactorctl.sh",
@@ -221,7 +221,7 @@
     {
       "path": "scripts/init-runtime.sh",
       "sha256": "c96ca039d3482ac4adba2e9c6adaad363a7d2d9d271eb4897fc22db5a2960f7b",
-      "mode": 511,
+      "mode": 292,
       "size": 323
     },
     {

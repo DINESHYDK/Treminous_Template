@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 from typing import Any
 
 from reactorctl.simulator import simulate_cycles, stable_predicate

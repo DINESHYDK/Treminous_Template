@@ -7,7 +7,7 @@ from reactorctl.errors import InterlockError
 
 def transfer_load(state: dict[str, Any], load: str, to_bus: str) -> None:
     buses = state.setdefault("power", {}).setdefault("buses", {})
-    for name, bus in buses.items():
+    for bus in buses.values():
         loads = bus.setdefault("loads", [])
         if load in loads:
             loads.remove(load)

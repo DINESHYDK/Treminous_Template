@@ -15,15 +15,15 @@ def derive_token(root: Path) -> str:
     console = (root / "notes" / "damaged-console.txt").read_text(encoding="utf-8")
 
     rack_match = re.search(r"RACK-([A-Z0-9]+)", boot)
-    phase_match = re.search(r"phase word for recovery:\s*(\S+)", shift, re.I)
-    seed_match = re.search(r"checksum seed:\s*(\S+)", console, re.I)
+    phase_match = re.search(r"phase word for recovery:\s*(\S+)", shift, re.IGNORECASE)
+    seed_match = re.search(r"checksum seed:\s*(\S+)", console, re.IGNORECASE)
     if not (rack_match and phase_match and seed_match):
         raise SystemExit("insufficient clues to derive recovery token")
 
     rack = rack_match.group(1)
     phase = phase_match.group(1).upper()
     seed = seed_match.group(1)
-    digest = hashlib.sha256(f"{rack}:{phase}:{seed}".encode("utf-8")).hexdigest()[:4].upper()
+    digest = hashlib.sha256(f"{rack}:{phase}:{seed}".encode()).hexdigest()[:4].upper()
     return f"REC-{rack}-{phase}-{digest}"
 
 

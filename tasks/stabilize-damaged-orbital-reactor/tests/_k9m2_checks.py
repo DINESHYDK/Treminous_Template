@@ -83,10 +83,14 @@ def unexpected_changes() -> list[str]:
     errors: list[str] = []
     for path in iter_reactor_files():
         rel = path.relative_to(REACTOR).as_posix()
-        if rel.startswith("runtime/") or rel.startswith("logs/"):
-            if path not in ALLOWED_RUNTIME and path.parent not in ALLOWED_RUNTIME_DIRS:
-                if path.is_file() and rel not in {"runtime/active-state.json", "runtime/active-checkpoint.json", "runtime/action-journal.jsonl", "runtime/telemetry.jsonl", "logs/console.log"}:
-                    errors.append(f"unexpected runtime/log file {rel}")
+        if rel.startswith(("runtime/", "logs/")):
+            if (
+                path not in ALLOWED_RUNTIME
+                and path.parent not in ALLOWED_RUNTIME_DIRS
+                and path.is_file()
+                and rel not in {"runtime/active-state.json", "runtime/active-checkpoint.json", "runtime/action-journal.jsonl", "runtime/telemetry.jsonl", "logs/console.log"}
+            ):
+                errors.append(f"unexpected runtime/log file {rel}")
             continue
         if rel not in protected and not rel.startswith("runtime/") and not rel.startswith("logs/"):
             errors.append(f"unexpected protected-path change or addition {rel}")
@@ -114,7 +118,7 @@ def validate_journal_schema(entries: list[dict[str, Any]]) -> list[str]:
 
 
 def mutation_index(seed: str, case_name: str, count: int) -> int:
-    digest = hashlib.sha256(f"{seed}:{case_name}".encode("utf-8")).hexdigest()
+    digest = hashlib.sha256(f"{seed}:{case_name}".encode()).hexdigest()
     return int(digest[:8], base=16) % max(count, 1)
 
 

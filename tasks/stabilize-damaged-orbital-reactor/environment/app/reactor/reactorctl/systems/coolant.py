@@ -35,9 +35,13 @@ def set_pump(state: dict[str, Any], pump_id: str, mode: str) -> None:
         loop_a = loops.get("loop_a", {})
         if not loop_a.get("flow_kgps", 0) >= 42 and not loop.get("equalizer_active"):
             raise InterlockError("loop B requires loop A flow or equalizer priming path")
-    if pump_id == "loop_b" and mode in {"low", "nominal"} and not loops.get("loop_b", {}).get("primed"):
-        if loops.get("loop_a", {}).get("flow_kgps", 0) < 10:
-            raise InterlockError("dry run risk: loop B suction not primed")
+    if (
+        pump_id == "loop_b"
+        and mode in {"low", "nominal"}
+        and not loops.get("loop_b", {}).get("primed")
+        and loops.get("loop_a", {}).get("flow_kgps", 0) < 10
+    ):
+        raise InterlockError("dry run risk: loop B suction not primed")
     loop["pump_mode"] = mode
     if mode == "off":
         loop["flow_kgps"] = 0

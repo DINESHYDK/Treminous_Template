@@ -1,14 +1,14 @@
 from __future__ import annotations
 
-from copy import deepcopy
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from reactorctl import access, alarms, checkpoints
 from reactorctl.errors import InterlockError, ReactorError
 from reactorctl.journal import append_entry
+from reactorctl.paths import config_dir
 from reactorctl.simulator import apply_cycle, stable_predicate
 from reactorctl.state import clone_state, load_json, save_state
-from reactorctl.paths import config_dir
 from reactorctl.systems import coolant, power, pressure
 
 

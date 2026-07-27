@@ -39,6 +39,18 @@ FORBIDDEN_ANYWHERE_DIRS = {
     ".continue",
     ".claude",
 }
+# Dotfiles that MUST ship despite the blanket dotfile filter. The upstream
+# platform's Edition 2 static check requires environment/.dockerignore in the
+# submission archive so the Docker build context stays hygienic.
+ALLOWED_DOT_PATHS = {
+    "environment/.dockerignore",
+}
+# The upstream platform extracts the archive on a POSIX filesystem and lints
+# the extracted tree (e.g. ruff EXE rules fire on executable Python modules).
+# Windows/WSL drvfs checkouts report 0777 for every file, so never trust the
+# working-tree mode: force 0644 for regular files and 0755 only for genuine
+# shell entrypoints.
+EXECUTABLE_SUFFIXES = {".sh"}
 
 
 def resolve_repo_path(path: Path) -> Path:
@@ -60,6 +72,8 @@ def should_package(rel: PurePosixPath) -> tuple[bool, str | None]:
         return False, "not part of submission root"
     if any(part in FORBIDDEN_ANYWHERE_DIRS for part in parts):
         return False, "forbidden local/cache directory"
+    if rel.as_posix() in ALLOWED_DOT_PATHS:
+        return True, None
     if any(is_dot_part(part) for part in parts):
         return False, "dotfile or dotdir metadata"
     if any(part in FORBIDDEN_ANYWHERE_FILENAMES for part in parts):
@@ -119,7 +133,11 @@ def create_package(task_dir: Path, out_path: Path) -> dict[str, Any]:
     with zipfile.ZipFile(resolved_out, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in files:
             rel = path.relative_to(resolved_task).as_posix()
-            archive.write(path, rel)
+            info = zipfile.ZipInfo.from_file(path, rel)
+            mode = 0o755 if path.suffix in EXECUTABLE_SUFFIXES else 0o644
+            info.external_attr = mode << 16
+            info.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(info, path.read_bytes())
     return {
         "status": "PASS",
         "task_dir": resolved_task.as_posix(),

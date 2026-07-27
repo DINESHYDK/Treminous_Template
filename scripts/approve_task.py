@@ -77,6 +77,7 @@ try:
         metrics_collector,
         no_hidden_contracts,
         obfuscation_lint,
+        package_task,
         quality_check_adjudicate,
         reference_task_check,
         run_static_checks,
@@ -92,6 +93,7 @@ except ImportError:  # pragma: no cover - direct script execution path
     import metrics_collector
     import no_hidden_contracts
     import obfuscation_lint
+    import package_task
     import quality_check_adjudicate
     import reference_task_check
     import run_static_checks
@@ -238,6 +240,11 @@ def should_skip_packaged_path(path: PurePosixPath) -> bool:
     parts = path.parts
     if any(part == "__pycache__" for part in parts):
         return True
+    # environment/.dockerignore ships in the submission zip (the upstream
+    # platform's Edition 2 static check requires it), so it must stay in the
+    # source manifest for zip/source parity. See package_task.ALLOWED_DOT_PATHS.
+    if path.as_posix() in package_task.ALLOWED_DOT_PATHS:
+        return False
     if any(part.startswith(".") for part in parts):
         return True
     if path.suffix == ".pyc":
