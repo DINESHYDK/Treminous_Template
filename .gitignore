@@ -30,7 +30,8 @@ Thumbs.db
 *.swo
 *~
 
-# Do not track/push local task work
-tasks/*/
+# Do not track/push local gate artifacts inside tasks
+tasks/*/.step2b-checksum
+tasks/*/.step2b-metrics.jsonl
 Task_Ready_To_Submit/*
 jobs/*/

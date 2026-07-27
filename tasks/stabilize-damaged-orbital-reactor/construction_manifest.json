@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "fix_symbols": [],
+  "code_forbidden_tokens": [
+    "oracle",
+    "solve",
+    "pytest",
+    "verifier"
+  ],
+  "notes": "Operational recovery task — no source-code fix frontier. CLI-only state changes."
+}

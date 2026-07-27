@@ -1,0 +1,45 @@
+user_visible_outputs = [
+  "/app/reactor/runtime/active-state.json",
+  "/app/reactor/runtime/active-checkpoint.json",
+  "/app/reactor/runtime/action-journal.jsonl",
+]
+
+internal_harness_files = [
+  "/app/reactor/seed/base-state.json",
+  "/app/reactor/seed/legacy-checkpoint.json",
+  "/app/reactor/seed/journal-prefix.jsonl",
+  "/app/reactor/config/mission.json",
+  "/app/reactor/config/device-map.json",
+  "/app/reactor/config/access-policy.json",
+  "/app/reactor/config/alarm-rules.json",
+  "/app/reactor/config/transition-costs.json",
+]
+
+[structured_outputs.status_json]
+target = "reactorctl status --json"
+format = "json"
+instruction_checks = [
+  "mode",
+  "cycle_budget_remaining",
+  "coolant_loops",
+  "power_buses",
+  "pressure_bar",
+  "battery_charge_pct",
+  "alarms",
+  "checkpoint_lineage",
+  "journal_head_hash",
+]
+
+[structured_outputs.operator_contract]
+target = "/app/reactor/docs/operator-contract.md"
+format = "markdown"
+instruction_checks = [
+  "pressure_normal_band",
+  "pressure_hard_limit",
+  "battery_emergency_floor",
+  "battery_operational_target",
+  "bus_continuous_limit",
+  "bus_balance_tolerance",
+  "coolant_minimum_nominal_flow",
+  "stable_hold_cycles",
+]
