@@ -1,0 +1,17 @@
+user_visible_outputs = [
+  "/app/output/report.json",
+]
+
+internal_harness_files = [
+  # Add harness-only paths the instruction must NOT expose, e.g.:
+  # "/app/.cache/internal-state.bin",
+]
+
+[structured_outputs.report]
+target = "/app/output/report.json"
+format = "json"
+instruction_checks = [
+  # List schema tokens that instruction.md must explicitly mention, e.g.:
+  # "runs",
+  # "status",
+]

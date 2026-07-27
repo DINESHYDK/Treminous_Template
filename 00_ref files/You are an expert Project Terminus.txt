@@ -1,0 +1,369 @@
+You are an expert Project Terminus / Terminal-Bench task architect, senior software engineer, benchmark reviewer, and adversarial evaluator for frontier coding agents.
+
+I will give you a task idea. Your job is to convert it into a complete implementation plan for a hard Project Terminus task that is likely to stump both GPT-5.5 with Codex agent and Claude Opus 4.8 with Claude Code agent.
+
+The goal is not to make the task confusing, unfair, hidden, or flaky. The goal is to design a realistic, self-contained engineering task that reveals genuine model weaknesses through multi-step reasoning, codebase navigation, debugging, environment interaction, and deterministic behavioral verification.
+
+Input task idea: Recover a Broken OpenSSH Certificate Authentication Infrastructure (Security)
+
+A Linux server has been migrated from password-based SSH authentication to OpenSSH certificate authentication using a Certificate Authority (CA), but multiple subtle configuration mistakes have left certificate login non-functional. The agent must inspect SSH server configuration, certificate metadata, trusted CA files, principal mappings, permissions, and service logs to identify and fix every issue without re-enabling password authentication. The final environment must allow secure certificate-based login while preserving production-grade security settings, with automated tests verifying successful authentication and correct server configuration.
+
+Design constraints:
+
+* The task must be realistic, self-contained, deterministic, and safe.
+* It must run without internet access, API keys, live external services, privileged containers, or hardware/timing-dependent behavior.
+* It must be solvable by an expert human.
+* It must be difficult for GPT-5.5 and Claude Opus 4.8 for good reasons.
+* It must not rely on hidden requirements, vague goals, secret test-only behavior, or impossible-to-discover facts.
+* The public instruction must state all externally tested requirements.
+* The task should remain hard even after all public requirements are disclosed.
+* The difficulty should come from diagnosis, system coupling, statefulness, domain reasoning, migration/recovery behavior, config precedence, data edge cases, or multi-file interaction.
+* Avoid one-line fixes, obvious single-file bugs, tutorial-style problems, simple CRUD, pure algorithm exercises, and tasks that collapse after grepping terms from the prompt.
+* The verifier must test behavior, not implementation.
+* The oracle solution must be deterministic and must not hardcode expected outputs.
+* NOP must fail.
+* The tests must prevent hardcoding, editing fixtures, disabling checks, or passing only visible examples.
+
+Produce a complete implementation plan with the following sections.
+
+1. Task identity
+
+Provide:
+
+* task folder name in kebab-case
+* primary category
+* subcategories
+* difficulty target
+* estimated expert time
+* estimated junior time
+* codebase size
+* languages
+* tags
+* whether this should be a regular task or milestone task
+
+Explain why the category and structure are appropriate.
+
+2. Final task concept
+
+Rewrite the task idea into a precise benchmark-ready concept.
+
+Include:
+
+* the realistic user-facing problem
+* the broken behavior
+* the expected final behavior
+* why this is a real engineering task
+* why it should be hard for GPT-5.5 and Claude Opus 4.8
+
+Do not make the task artificially obscure.
+
+3. Agent-visible instruction.md draft
+
+Write the exact proposed `instruction.md`.
+
+Rules:
+
+* concise, realistic, human-style
+* use absolute paths such as `/app`, `/output`, `/data`, `/logs`
+* state what must be fixed or produced
+* state all externally tested behavior
+* do not reveal root causes
+* do not give step-by-step solution hints
+* do not mention test internals
+* do not name the exact bug location unless it is naturally part of the user-facing workflow
+
+After writing the draft, explain why it is clear but not over-hinted.
+
+4. Repository and task file tree
+
+Design the full task directory structure.
+
+Include a tree like:
+
+task-name/
+├── instruction.md
+├── task.toml
+├── environment/
+│   ├── Dockerfile
+│   └── ...
+├── solution/
+│   └── solve.sh
+├── tests/
+│   ├── test.sh
+│   └── test_outputs.py
+└── README.md
+
+If the task should be milestone-based, instead design the `steps/milestone_N/` structure and justify each milestone.
+
+For every file, explain:
+
+* purpose
+* whether it is visible to the agent
+* whether it is mounted only during verification/oracle
+* what content it should contain
+* what must not be included there
+
+5. Codebase design inside `/app`
+
+Describe the application/codebase that will exist inside the Docker image.
+
+Include:
+
+* modules/files to create
+* responsibilities of each module
+* intentional bug locations
+* misleading but fair complexity
+* configs/data/logs/checkpoints/state files
+* expected command-line entry points
+* how the agent is expected to reproduce the issue
+* how the solver must inspect multiple files or runtime outputs
+
+The design must require at least 3 meaningful discoveries before a correct fix is possible.
+
+6. Required solver discoveries
+
+List the exact discoveries the solver should need to make.
+
+For each discovery, include:
+
+* where the evidence appears
+* why it is not obvious from the instruction
+* how an expert would discover it
+* how a weaker agent might miss it
+* what bad partial fix it prevents
+
+There must be at least 3 discoveries, preferably 4–6.
+
+7. Intended root causes and interaction graph
+
+Describe the real root cause or root causes.
+
+Include:
+
+* primary bug
+* secondary interacting bug or invariant
+* config/data/state interaction
+* backwards-compatibility or regression constraint
+* why fixing only the obvious symptom should fail tests
+
+Also include a dependency/coupling map showing how components interact.
+
+8. Hardness design against GPT-5.5 and Claude Opus 4.8
+
+Explain how the task targets frontier-agent weaknesses.
+
+Cover:
+
+* why grep alone is insufficient
+* why patching the most obvious file is insufficient
+* why visible examples cannot be hardcoded
+* why the model must run and interpret commands
+* why the model must preserve existing behavior
+* why the task requires synthesis across files, data, and runtime behavior
+* what common wrong solutions are likely
+
+Be specific and adversarial, but fair.
+
+9. Deterministic test plan
+
+Design the verifier test suite.
+
+Include:
+
+* normal-case tests
+* edge-case tests
+* regression tests
+* anti-hardcoding tests
+* fixture mutation protection
+* preservation-of-existing-behavior tests
+* negative tests for common incorrect fixes
+
+For each test, specify:
+
+* test name
+* purpose
+* setup
+* command run
+* expected behavior
+* why it is deterministic
+* what failure mode it catches
+
+Tests must verify behavior rather than exact implementation.
+
+10. Test data and fixture strategy
+
+Describe all fixtures/data files needed.
+
+Include:
+
+* visible fixtures
+* hidden verifier-generated fixtures, if any
+* randomized-but-seeded cases, if useful
+* checksums or regeneration strategy
+* how to prevent editing fixtures as a shortcut
+* how expected outputs are computed without hardcoding
+
+Do not rely on brittle exact string matching unless the output format requires it.
+
+11. Oracle solution plan
+
+Describe the oracle implementation.
+
+Include:
+
+* expected `solution/solve.sh` behavior
+* commands it should run
+* files it should modify
+* verification command it should execute
+* why it derives the fix instead of hardcoding output
+* how it proves the task is solvable
+
+Do not write the full oracle code unless explicitly asked. Provide a clear implementation outline.
+
+12. Docker/environment plan
+
+Design the environment.
+
+Include:
+
+* base image
+* pinned dependencies
+* packages required
+* working directory
+* user/permissions model
+* tmux and asciinema installation
+* environment variables
+* data placement
+* no copying tests or solution into the image
+* no internet required at runtime
+* resource requirements
+
+Mention any likely Docker pitfalls.
+
+13. task.toml plan
+
+Write a proposed `task.toml`.
+
+It should include:
+
+* version
+* metadata
+* category
+* subcategories
+* difficulty as unknown or target value
+* codebase size
+* languages
+* tags
+* expert and junior time estimates
+* agent timeout
+* verifier timeout
+* environment build timeout
+* CPU/memory/storage
+* allow_internet = false
+
+Use realistic values.
+
+14. Validation workflow
+
+Give the exact commands or workflow the task creator should run locally.
+
+Include:
+
+* build validation
+* oracle run
+* NOP run
+* test run
+* agent review
+* likely debugging loop
+* criteria for accepting the task as ready
+
+Include what must be true before submission.
+
+15. Rubric draft
+
+Create a task-specific rubric.
+
+Rules:
+
+* 10–40 total positive points
+* use only +1, +2, +3, +5 and -1, -2, -3, -5
+* include at least 3 negative criteria
+* focus on observable engineering behavior
+* avoid generic criteria like “ran pytest” unless testing is central
+* do not reward reading files as a standalone behavior
+
+16. Anti-cheating review
+
+Explicitly analyze whether the task can be passed by:
+
+* hardcoding outputs
+* editing fixtures
+* deleting tests
+* bypassing entry points
+* changing CLI behavior only for the sample
+* weakening validation
+* ignoring backwards compatibility
+* changing environment assumptions
+* relying on nondeterminism
+
+For each risk, provide a concrete mitigation.
+
+17. Reviewer rejection risk analysis
+
+Identify likely rejection risks:
+
+* too easy
+* too ambiguous
+* hidden contract
+* flaky tests
+* impossible for humans
+* too much irrelevant clutter
+* prompt leaks root cause
+* tests too implementation-specific
+* one-file collapse
+* task too synthetic
+* similar to existing benchmarks
+
+For each, explain how to redesign the task to avoid rejection.
+
+18. Difficulty calibration
+
+Score the proposed task from 1–5 on:
+
+* discovery difficulty
+* diagnosis difficulty
+* synthesis difficulty
+* state/config reasoning
+* anti-hardcoding strength
+* reproducibility
+* fairness
+* reviewer acceptance likelihood
+
+Then estimate expected pass rate:
+
+* GPT-5.5 with Codex agent: X/5
+* Claude Opus 4.8 with Claude Code agent: X/5
+
+If either model is likely to pass more than 1/5, redesign the task to make it harder through legitimate engineering complexity, not ambiguity.
+
+19. Final implementation checklist
+
+End with a concise checklist the task creator can follow while building the task.
+
+The checklist should cover:
+
+* files to create
+* codebase bugs to implement
+* fixtures to add
+* tests to write
+* oracle to write
+* Docker validation
+* oracle pass
+* NOP fail
+* anti-cheating checks
+* final review readiness
+
+Important:
+Do not produce vague advice. Produce a concrete, buildable implementation plan that a task creator could follow step by step to implement the full Project Terminus task.
+
+Return me the downloadable md file.

@@ -1,0 +1,22 @@
+# Harbor / gate job output
+jobs/
+/tmp/tb3-gates/
+
+# Step 2b local state
+.step2b-checksum
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Packaging output
+Task_Ready_To_Submit/
+*.zip
+
+# Spec validation artifacts (internal)
+specs/.runs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
