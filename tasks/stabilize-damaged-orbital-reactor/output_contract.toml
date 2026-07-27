@@ -2,6 +2,7 @@ user_visible_outputs = [
   "/app/reactor/runtime/active-state.json",
   "/app/reactor/runtime/active-checkpoint.json",
   "/app/reactor/runtime/action-journal.jsonl",
+  "/app/reactor/seed/journal-prefix.jsonl",
   "/app/reactor/docs/operator-contract.md",
   "reactorctl status --json",
 ]

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from reactorctl.errors import InterlockError
+
 
 def list_alarms(state: dict[str, Any]) -> list[dict[str, Any]]:
     return list(state.get("alarms", []))
@@ -19,9 +21,7 @@ def clear_alarm(state: dict[str, Any], code: str) -> None:
     for alarm in state.get("alarms", []):
         if alarm["code"] == code and alarm.get("active"):
             if alarm.get("latched"):
-                raise __import__("reactorctl.errors", fromlist=["InterlockError"]).InterlockError(
-                    "alarm {} is latched".format(code)
-                )
+                raise InterlockError("alarm {} is latched".format(code))
             alarm["active"] = False
 
 

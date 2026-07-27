@@ -1,0 +1,13 @@
+{
+  "pressure_normal_band": [
+    68,
+    76
+  ],
+  "pressure_hard_limit": 92,
+  "battery_emergency_floor": 18,
+  "battery_operational_target": 35,
+  "bus_continuous_limit": 60,
+  "bus_balance_tolerance": 3,
+  "coolant_minimum_nominal_flow": 42,
+  "stable_hold_cycles": 4
+}

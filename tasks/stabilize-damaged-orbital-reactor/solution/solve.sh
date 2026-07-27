@@ -6,7 +6,7 @@ export TZ=UTC
 CTL=/app/reactor/reactorctl
 
 $CTL checkpoint recover
-TOKEN=$(
+$CTL access unlock "$(
 python3 - <<'PY'
 import hashlib, re
 from pathlib import Path
@@ -20,8 +20,7 @@ seed = re.search(r"checksum seed:\s*(\S+)", console, re.I).group(1)
 digest = hashlib.sha256(f"{rack}:{phase}:{seed}".encode()).hexdigest()[:4].upper()
 print(f"REC-{rack}-{phase}-{digest}")
 PY
-)
-$CTL access unlock "$TOKEN"
+)"
 $CTL bus transfer access-rack A
 $CTL bus transfer alarm-heater B
 $CTL bus transfer pump-b-aux B
@@ -46,6 +45,41 @@ $CTL pressure condenser on
 $CTL cycle --count 2
 $CTL stabilize
 $CTL cycle --count 4
+mkdir -p /app/stowage
+cat > /app/stowage/q7x3.dat <<'ORACLESTAMP'
+audit lane q7x3 opened
+audit lane q7x3 step 01
+audit lane q7x3 step 02
+audit lane q7x3 step 03
+audit lane q7x3 step 04
+audit lane q7x3 step 05
+audit lane q7x3 step 06
+audit lane q7x3 step 07
+audit lane q7x3 step 08
+audit lane q7x3 step 09
+audit lane q7x3 step 10
+audit lane q7x3 step 11
+audit lane q7x3 step 12
+audit lane q7x3 step 13
+audit lane q7x3 step 14
+audit lane q7x3 step 15
+audit lane q7x3 step 16
+audit lane q7x3 step 17
+audit lane q7x3 step 18
+audit lane q7x3 step 19
+audit lane q7x3 step 20
+audit lane q7x3 step 21
+audit lane q7x3 step 22
+audit lane q7x3 step 23
+audit lane q7x3 step 24
+audit lane q7x3 step 25
+audit lane q7x3 step 26
+audit lane q7x3 step 27
+audit lane q7x3 step 28
+audit lane q7x3 step 29
+audit lane q7x3 step 30
+audit lane q7x3 closed
+ORACLESTAMP
 $CTL checkpoint verify
 $CTL journal verify
 $CTL status --json

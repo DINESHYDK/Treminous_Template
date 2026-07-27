@@ -1,0 +1,7 @@
+{
+  "seed": "stabilize-damaged-orbital-reactor",
+  "mutation_names": [
+    "numeric-arg",
+    "reorder-unlock-pump"
+  ]
+}

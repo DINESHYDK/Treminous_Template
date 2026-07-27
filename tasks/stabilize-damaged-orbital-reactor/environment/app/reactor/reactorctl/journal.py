@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from typing import Any
 
 from reactorctl.canonical_json import canonical_dumps
@@ -20,7 +21,7 @@ def read_lines(path) -> list[str]:
 def load_entries() -> list[dict[str, Any]]:
     entries: list[dict[str, Any]] = []
     for line in read_lines(journal_path()):
-        entries.append(__import__("json").loads(line))
+        entries.append(json.loads(line))
     return entries
 
 

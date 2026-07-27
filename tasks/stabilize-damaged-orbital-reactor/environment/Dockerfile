@@ -2,6 +2,7 @@ FROM public.ecr.aws/docker/library/python:3.13-slim-bookworm@sha256:01f42367a0a9
 
 WORKDIR /app/reactor
 
+# REACTOR_HOME, TZ, and LC_ALL are fixed runtime knobs for reactorctl and the oracle.
 ENV REACTOR_HOME=/app/reactor \
     PYTHONPATH=/app/reactor \
     PYTHONUNBUFFERED=1 \
