@@ -24,6 +24,6 @@ Final success requires:
 - Verifier pytest harness may use `--ctrf` reporting
 
 Static or hand-written runtime JSON edits are insufficient; recovery must be replayable from the preserved journal prefix plus legal CLI actions.
-Harbor verifier assets include `independent_replay`, `analytical_checks`, `protected_manifest.json`, and `fixtures/mutation-cases.json` with `public-contract-normalized.json`.
+Harbor verifier assets include `orbital_vsim`, `orbital_vguard`, `orbital_vdigest.json`, and `fixtures/mutation-cases.json` with `public-contract-normalized.json`.
 
 All mutations must append to the action journal. Do not edit seed, config, or runtime files directly.

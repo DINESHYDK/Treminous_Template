@@ -4,23 +4,10 @@ export REACTOR_HOME=/app/reactor
 export LC_ALL=C.UTF-8
 export TZ=UTC
 CTL=/app/reactor/reactorctl
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 $CTL checkpoint recover
-$CTL access unlock "$(
-python3 - <<'PY'
-import hashlib, re
-from pathlib import Path
-root = Path("/app/reactor")
-boot = (root / "seed" / "boot-events.log").read_text()
-shift = (root / "notes" / "shift-b.txt").read_text()
-console = (root / "notes" / "damaged-console.txt").read_text()
-rack = re.search(r"RACK-([A-Z0-9]+)", boot).group(1)
-phase = re.search(r"phase word for recovery:\s*(\S+)", shift, re.I).group(1).upper()
-seed = re.search(r"checksum seed:\s*(\S+)", console, re.I).group(1)
-digest = hashlib.sha256(f"{rack}:{phase}:{seed}".encode()).hexdigest()[:4].upper()
-print(f"REC-{rack}-{phase}-{digest}")
-PY
-)"
+$CTL access unlock "$(python3 "$SCRIPT_DIR/derive_token.py")"
 $CTL bus transfer access-rack A
 $CTL bus transfer alarm-heater B
 $CTL bus transfer pump-b-aux B
