@@ -1,4 +1,4 @@
-"""Verifier-owned state machine replay for the orbital reactor simulator."""
+"""Verifier-owned journal simulator for the orbital reactor control room."""
 
 from __future__ import annotations
 

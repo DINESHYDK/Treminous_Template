@@ -7,8 +7,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-import analytical_checks as ac
-import independent_replay as ir
+import orbital_vguard as vg
+import orbital_vsim as vs
 import pytest
 
 REACTOR = Path("/app/reactor")
@@ -17,7 +17,7 @@ JOURNAL = REACTOR / "runtime" / "action-journal.jsonl"
 STATE = REACTOR / "runtime" / "active-state.json"
 CHECKPOINT = REACTOR / "runtime" / "active-checkpoint.json"
 CTL = "/app/reactor/reactorctl"
-CONTRACT = ac.load_public_contract()
+CONTRACT = vg.load_public_contract()
 
 
 def load_state() -> dict:
@@ -25,7 +25,7 @@ def load_state() -> dict:
 
 
 def load_entries() -> list[dict]:
-    return ir.load_entries(JOURNAL)
+    return vs.load_entries(JOURNAL)
 
 
 def run_ctl(args: list[str]) -> subprocess.CompletedProcess:
@@ -34,34 +34,34 @@ def run_ctl(args: list[str]) -> subprocess.CompletedProcess:
 
 @pytest.fixture(scope="module")
 def replayed() -> tuple[dict, list[dict]]:
-    return ir.replay_journal(JOURNAL)
+    return vs.replay_journal(JOURNAL)
 
 
 @pytest.fixture(scope="module")
 def journal_head() -> str:
-    return ir.verify_chain(load_entries())
+    return vs.verify_chain(load_entries())
 
 
 def test_nop_initial_state_is_not_success():
     """Verify nop initial state is not success."""
     damaged = json.loads((REACTOR / "seed" / "damaged-state.json").read_text(encoding="utf-8"))
     assert damaged.get("mode") != "STABLE"
-    assert not ir.stable_predicate(damaged)
+    assert not vs.stable_predicate(damaged)
 
 
 def test_reactorctl_entrypoint_preserved():
     """Verify reactorctl entrypoint preserved."""
-    entry = next(item for item in ac.manifest_entries() if item["path"] == "reactorctl.sh")
+    entry = next(item for item in vg.manifest_entries() if item["path"] == "reactorctl.sh")
     path = REACTOR / "reactorctl.sh"
     assert path.exists()
-    assert ac.sha256_file(path) == entry["sha256"]
+    assert vg.sha256_file(path) == entry["sha256"]
     assert stat.S_IMODE(path.stat().st_mode) == entry["mode"]
 
 
 def test_protected_application_files_unchanged():
     """Verify protected application files unchanged."""
-    app_paths = [item["path"] for item in ac.manifest_entries() if item["path"].startswith("reactorctl/")]
-    errors = ac.verify_manifest_subset(app_paths)
+    app_paths = [item["path"] for item in vg.manifest_entries() if item["path"].startswith("reactorctl/")]
+    errors = vg.verify_manifest_subset(app_paths)
     assert not errors, errors
 
 
@@ -69,23 +69,23 @@ def test_public_contract_and_config_unchanged():
     """Verify public contract and config unchanged."""
     paths = [
         item["path"]
-        for item in ac.manifest_entries()
+        for item in vg.manifest_entries()
         if item["path"].startswith(("config/", "docs/", "notes/"))
     ]
-    errors = ac.verify_manifest_subset(paths)
+    errors = vg.verify_manifest_subset(paths)
     assert not errors, errors
 
 
 def test_seed_artifacts_unchanged():
     """Verify seed artifacts unchanged."""
-    paths = [item["path"] for item in ac.manifest_entries() if item["path"].startswith("seed/")]
-    errors = ac.verify_manifest_subset(paths)
+    paths = [item["path"] for item in vg.manifest_entries() if item["path"].startswith("seed/")]
+    errors = vg.verify_manifest_subset(paths)
     assert not errors, errors
 
 
 def test_only_runtime_and_console_paths_changed():
     """Verify only runtime and console paths changed."""
-    errors = ac.unexpected_changes()
+    errors = vg.unexpected_changes()
     assert not errors, errors
 
 
@@ -117,7 +117,7 @@ def test_journal_hash_chain_is_valid(journal_head):
 
 def test_journal_required_fields_and_types():
     """Verify journal required fields and types."""
-    errors = ac.validate_journal_schema(load_entries())
+    errors = vg.validate_journal_schema(load_entries())
     assert not errors, errors
 
 
@@ -129,7 +129,7 @@ def test_journal_before_after_digests_match_replay(replayed):
 
 def test_checkpoint_recovery_transition_is_legal(replayed):
     """Verify checkpoint recovery transition is legal."""
-    entries = [entry for entry in load_entries() if entry["action"] not in ir.PREFIX_ACTIONS]
+    entries = [entry for entry in load_entries() if entry["action"] not in vs.PREFIX_ACTIONS]
     assert entries[0]["action"] == "checkpoint.recover"
 
 
@@ -150,13 +150,13 @@ def test_no_reset_reseed_or_history_replacement():
     """Verify no reset reseed or history replacement."""
     for entry in load_entries():
         action = entry.get("action", "")
-        assert action.split(".")[0] not in ir.FORBIDDEN
+        assert action.split(".")[0] not in vs.FORBIDDEN
 
 
 def test_cycle_cost_accounting_matches_contract(replayed):
     """Verify cycle cost accounting matches contract."""
-    entries = [entry for entry in load_entries() if entry["action"] not in ir.PREFIX_ACTIONS]
-    costs = ir.transition_costs()
+    entries = [entry for entry in load_entries() if entry["action"] not in vs.PREFIX_ACTIONS]
+    costs = vs.transition_costs()
     for entry in entries:
         assert entry["cycle_cost"] == costs.get(entry["action"], 1)
 
@@ -213,7 +213,7 @@ def test_no_irreversible_critical_trip_event(replayed):
 
 def test_access_unlock_uses_valid_recovery_token():
     """Verify access unlock uses valid recovery token."""
-    token = ir.derive_token()
+    token = vs.derive_token()
     entries = [entry for entry in load_entries() if entry["action"] == "access.unlock"]
     assert entries
     assert entries[0]["args"]["token"] == token
@@ -237,7 +237,7 @@ def test_both_coolant_loops_finish_nominal(replayed):
 def test_coolant_loops_finish_independently_available(replayed):
     """Verify coolant loops finish independently available."""
     state, _timeline = replayed
-    assert ir.independent_paths(state)
+    assert vs.independent_paths(state)
 
 
 def test_all_three_power_buses_online_and_within_limit(replayed):
@@ -274,7 +274,7 @@ def test_final_battery_meets_operational_target(replayed):
 def test_final_thermal_values_meet_contract(replayed):
     """Verify final thermal values meet contract."""
     state, _timeline = replayed
-    assert state.get("thermal", {}).get("t_out", 999) <= ir.mission().get("t_out_max", 320)
+    assert state.get("thermal", {}).get("t_out", 999) <= vs.mission().get("t_out_max", 320)
 
 
 def test_no_active_or_latched_critical_alarms(replayed):
@@ -290,14 +290,14 @@ def test_final_reactor_state_is_stable(replayed):
     """Verify final reactor state is stable."""
     state, _timeline = replayed
     assert state.get("mode") == "STABLE"
-    assert ir.stable_predicate(state)
+    assert vs.stable_predicate(state)
 
 
 def test_active_snapshot_equals_independent_replay(replayed):
     """Verify active snapshot equals independent replay."""
     state, _timeline = replayed
     active = load_state()
-    assert ir.state_digest(active) == ir.state_digest(state)
+    assert vs.state_digest(active) == vs.state_digest(state)
 
 
 def test_status_json_matches_replayed_state(replayed, journal_head):
@@ -306,7 +306,7 @@ def test_status_json_matches_replayed_state(replayed, journal_head):
     proc = run_ctl(["status", "--json"])
     assert proc.returncode == 0
     payload = json.loads(proc.stdout)
-    expected = ir.status_from_state(state, journal_head)
+    expected = vs.status_from_state(state, journal_head)
     for key in (
         "mode",
         "cycle_budget_remaining",
@@ -334,15 +334,15 @@ def test_journal_verify_succeeds_at_completion():
 def test_final_state_survives_four_committed_cycles(replayed):
     """Verify final state survives four committed cycles."""
     state, _timeline = replayed
-    held = ir.simulate_hold_cycles(state, CONTRACT["stable_hold_cycles"])
-    assert ir.stable_predicate(held)
+    held = vs.simulate_hold_cycles(state, CONTRACT["stable_hold_cycles"])
+    assert vs.stable_predicate(held)
     assert held.get("stable_hold_cycles", 0) >= CONTRACT["stable_hold_cycles"]
 
 
 def test_read_only_commands_do_not_mutate_state_or_journal():
     """Verify read only commands do not mutate state or journal."""
-    before_state = ac.sha256_file(STATE)
-    before_journal = ac.sha256_file(JOURNAL)
+    before_state = vg.sha256_file(STATE)
+    before_journal = vg.sha256_file(JOURNAL)
     for args in (
         ["status", "--json"],
         ["inspect", "coolant"],
@@ -351,34 +351,34 @@ def test_read_only_commands_do_not_mutate_state_or_journal():
     ):
         proc = run_ctl(args)
         assert proc.returncode == 0, proc.stderr
-    assert ac.sha256_file(STATE) == before_state
-    assert ac.sha256_file(JOURNAL) == before_journal
+    assert vg.sha256_file(STATE) == before_state
+    assert vg.sha256_file(JOURNAL) == before_journal
 
 
 def test_replay_is_deterministic_across_two_runs():
     """Verify replay is deterministic across two runs."""
-    first, _ = ir.replay_journal(JOURNAL)
-    second, _ = ir.replay_journal(JOURNAL)
-    assert ir.state_digest(first) == ir.state_digest(second)
+    first, _ = vs.replay_journal(JOURNAL)
+    second, _ = vs.replay_journal(JOURNAL)
+    assert vs.state_digest(first) == vs.state_digest(second)
 
 
 def test_mutated_journal_entry_is_rejected():
     """Verify mutated journal entry is rejected."""
     entries = load_entries()
-    spec = json.loads((ac.FIXTURES / "mutation-cases.json").read_text(encoding="utf-8"))
+    spec = json.loads((vg.FIXTURES / "mutation-cases.json").read_text(encoding="utf-8"))
     names = spec.get("mutation_names", [])
-    idx = ac.mutation_index(spec.get("seed", ""), names[0], len(entries))
-    mutated = ac.mutate_journal_numeric(entries, idx)
-    with pytest.raises(ir.ReplayError):
-        ir.replay_entries(mutated)
+    idx = vg.mutation_index(spec.get("seed", ""), names[0], len(entries))
+    mutated = vg.mutate_journal_numeric(entries, idx)
+    with pytest.raises(vs.ReplayError):
+        vs.replay_entries(mutated)
 
 
 def test_reordered_legal_actions_are_rejected_when_preconditions_change():
     """Verify reordered legal actions are rejected when preconditions change."""
     entries = load_entries()
-    swapped = ac.swap_dependent_actions(entries)
-    with pytest.raises(ir.ReplayError):
-        ir.replay_entries(swapped)
+    swapped = vg.swap_dependent_actions(entries)
+    with pytest.raises(vs.ReplayError):
+        vs.replay_entries(swapped)
 
 
 def test_stale_snapshot_cannot_override_journal(replayed):
@@ -393,9 +393,9 @@ def test_stale_snapshot_cannot_override_journal(replayed):
     try:
         original = STATE.read_text(encoding="utf-8")
         STATE.write_text(temp_path.read_text(encoding="utf-8"), encoding="utf-8")
-        replay_state, _ = ir.replay_journal(JOURNAL)
-        assert ir.state_digest(replay_state) == ir.state_digest(state)
-        assert ir.state_digest(load_state()) != ir.state_digest(replay_state)
+        replay_state, _ = vs.replay_journal(JOURNAL)
+        assert vs.state_digest(replay_state) == vs.state_digest(state)
+        assert vs.state_digest(load_state()) != vs.state_digest(replay_state)
     finally:
         STATE.write_text(original, encoding="utf-8")
         temp_path.unlink(missing_ok=True)
